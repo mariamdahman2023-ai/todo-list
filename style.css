@@ -1,134 +1,31 @@
-<!DOCTYPE html>
-<html lang="ar" dir="rtl">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>قائمة مهامي</title>
-<style>
-  *{box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
-  body{margin:0;background:#0a0a18;color:#fff}
-  .topbar{background:#151a35;padding:18px 20px;text-align:right;border-bottom:3px solid #facc15}
-  .topbar h2{margin:0;color:#facc15;font-size:22px}
-  .topbar p{margin:4px 0 0;color:#aab;font-size:13px}
-  .container{max-width:600px;margin:0 auto;padding:35px 20px 80px}
-  .main-title{text-align:center;color:#facc15;font-size:38px;margin:0;font-weight:900}
-  .subtitle{text-align:center;color:#888;margin:5px 0 28px;font-size:14px}
-  .add-box{display:flex;gap:10px}
-  .add-box input{flex:1;background:#1a1a33;border:1px solid #333;color:#fff;padding:14px 16px;border-radius:10px;font-size:16px;outline:none}
-  .add-box input:focus{border-color:#facc15}
-  .add-box button{background:#facc15;color:#000;border:none;padding:0 24px;border-radius:10px;font-size:17px;font-weight:800;cursor:pointer}
-  .add-box button:hover{background:#eab308}
-  .filters{display:flex;justify-content:space-between;align-items:center;margin:20px 0}
-  .filter-btns{display:flex;gap:8px}
-  .filter-btns button{background:#1a1a33;color:#ccc;border:1px solid #333;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:14px}
-  .filter-btns button.active{background:#1a1a33;color:#facc15;border-color:#facc15}
-  .clear-btn{background:#2a1215;color:#f87171;border:1px solid #5a2222;padding:8px 14px;border-radius:8px;cursor:pointer;font-size:13px}
-  #list{list-style:none;padding:0;margin:0}
-  #list li{background:#1a1a33;border:1px solid #2a2a4a;border-radius:10px;padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:12px}
-  #list li.done{opacity:.6}
-  #list li.done .text{text-decoration:line-through;color:#888}
-  .check{width:24px;height:24px;border:2px solid #facc15;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;flex-shrink:0;background:transparent;color:#000}
-  .check.checked{background:#facc15}
-  .text{flex:1;font-size:16px}
-  .del{background:none;border:none;color:#f87171;font-size:20px;cursor:pointer}
-  .empty{text-align:center;padding:50px 0;color:#666}
-  .empty .icon{font-size:36px;border:1px solid #444;display:inline-block;width:50px;height:50px;line-height:50px;border-radius:8px;margin-bottom:10px}
-  .remaining{text-align:center;color:#888;margin-top:25px;font-size:14px}
-  .remaining b{color:#facc15}
-  .footer{position:fixed;bottom:0;left:0;right:0;background:#151a35;text-align:center;padding:12px;color:#888;font-size:12px}
-</style>
-</head>
-<body>
-
-<div class="topbar">
-  <h2>المهمة 01 - تطبيق قائمة المهام</h2>
-  <p>الأسبوع 09 — التعامل مع شجرة المستند (DOM) والأحداث (Events)</p>
-</div>
-
-<div class="container">
-  <h1 class="main-title">قائمة مهامي</h1>
-  <p class="subtitle">كن منظمًا ومنتجًا</p>
-
-  <div class="add-box">
-    <input id="taskInput" placeholder="ما المهمة التي تريد إنجازها؟" onkeypress="if(event.key==='Enter') addTask()">
-    <button onclick="addTask()">إضافة</button>
-  </div>
-
-  <div class="filters">
-    <div class="filter-btns">
-      <button class="active" onclick="setFilter('all',this)">الكل</button>
-      <button onclick="setFilter('active',this)">النشطة</button>
-      <button onclick="setFilter('done',this)">المكتملة</button>
-    </div>
-    <button class="clear-btn" onclick="clearDone()">حذف المكتملة</button>
-  </div>
-
-  <ul id="list"></ul>
-
-  <div id="empty" class="empty">
-    <div class="icon">✓</div>
-    <div>لا توجد مهام بعد. أضف مهمة من الأعلى!</div>
-  </div>
-
-  <div class="remaining">المهام المتبقية: <b id="count">0</b></div>
-</div>
-
-<div class="footer">جامعة الأقصى — كلية الإدارة — تصميم وإدارة مواقع الإنترنت 1</div>
-
-<script>
-let tasks = JSON.parse(localStorage.getItem('tasks') || '[]');
-let filter = 'all';
-function save(){ localStorage.setItem('tasks', JSON.stringify(tasks)); }
-function addTask(){
-  let input = document.getElementById('taskInput');
-  let val = input.value.trim();
-  if(!val) return;
-  tasks.push({text: val, done: false});
-  input.value = '';
-  save(); render();
-}
-function toggle(i){
-  tasks[i].done = !tasks[i].done;
-  save(); render();
-}
-function removeTask(i){
-  tasks.splice(i,1);
-  save(); render();
-}
-function setFilter(f, btn){
-  filter = f;
-  document.querySelectorAll('.filter-btns button').forEach(b=>b.classList.remove('active'));
-  btn.classList.add('active');
-  render();
-}
-function clearDone(){
-  tasks = tasks.filter(t=>!t.done);
-  save(); render();
-}
-function render(){
-  let list = document.getElementById('list');
-  list.innerHTML = '';
-  let shown = tasks.filter(t=>{
-    if(filter==='active') return !t.done;
-    if(filter==='done') return t.done;
-    return true;
-  });
-  document.getElementById('empty').style.display = shown.length===0 ? 'block' : 'none';
-  shown.forEach((t)=>{
-    let realIndex = tasks.indexOf(t);
-    let li = document.createElement('li');
-    if(t.done) li.classList.add('done');
-    li.innerHTML = `
-      <div class="check ${t.done?'checked':''}" onclick="toggle(${realIndex})">${t.done?'✓':''}</div>
-      <span class="text">${t.text}</span>
-      <button class="del" onclick="removeTask(${realIndex})">×</button>
-    `;
-    list.appendChild(li);
-  });
-  let remaining = tasks.filter(t=>!t.done).length;
-  document.getElementById('count').innerText = remaining;
-}
-render();
-</script>
-</body>
-</html>
+*{box-sizing:border-box;font-family:'Segoe UI',Tahoma,sans-serif}
+body{margin:0;background:#0a0a18;color:#fff}
+.topbar{background:#151a35;padding:18px 20px;text-align:right;border-bottom:3px solid #facc15}
+.topbar h2{margin:0;color:#facc15;font-size:22px}
+.topbar p{margin:4px 0 0;color:#aab;font-size:13px}
+.container{max-width:600px;margin:0 auto;padding:35px 20px 80px}
+.main-title{text-align:center;color:#facc15;font-size:38px;margin:0;font-weight:900}
+.subtitle{text-align:center;color:#888;margin:5px 0 28px;font-size:14px}
+.add-box{display:flex;gap:10px}
+.add-box input{flex:1;background:#1a1a33;border:1px solid #333;color:#fff;padding:14px 16px;border-radius:10px;font-size:16px;outline:none}
+.add-box input:focus{border-color:#facc15}
+.add-box button{background:#facc15;color:#000;border:none;padding:0 24px;border-radius:10px;font-size:17px;font-weight:800;cursor:pointer}
+.add-box button:hover{background:#eab308}
+.filters{display:flex;justify-content:space-between;align-items:center;margin:20px 0}
+.filter-btns{display:flex;gap:8px}
+.filter-btns button{background:#1a1a33;color:#ccc;border:1px solid #333;padding:8px 16px;border-radius:8px;cursor:pointer;font-size:14px}
+.filter-btns button.active{background:#1a1a33;color:#facc15;border-color:#facc15}
+.clear-btn{background:#2a1215;color:#f87171;border:1px solid #5a2222;padding:8px 14px;border-radius:8px;cursor:pointer;font-size:13px}
+#list{list-style:none;padding:0;margin:0}
+#list li{background:#1a1a33;border:1px solid #2a2a4a;border-radius:10px;padding:14px 16px;margin-bottom:10px;display:flex;align-items:center;gap:12px}
+#list li.done{opacity:.6}
+#list li.done .text{text-decoration:line-through;color:#888}
+.check{width:24px;height:24px;border:2px solid #facc15;border-radius:6px;display:flex;align-items:center;justify-content:center;cursor:pointer;font-size:14px;flex-shrink:0;background:transparent;color:#000}
+.check.checked{background:#facc15}
+.text{flex:1;font-size:16px}
+.del{background:none;border:none;color:#f87171;font-size:20px;cursor:pointer}
+.empty{text-align:center;padding:50px 0;color:#666}
+.empty .icon{font-size:36px;border:1px solid #444;display:inline-block;width:50px;height:50px;line-height:50px;border-radius:8px;margin-bottom:10px}
+.remaining{text-align:center;color:#888;margin-top:25px;font-size:14px}
+.remaining b{color:#facc15}
+.footer{position:fixed;bottom:0;left:0;right:0;background:#151a35;text-align:center;padding:12px;color:#888;font-size:12px}
